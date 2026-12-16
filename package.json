@@ -4,7 +4,7 @@
   "description": "```javascript const FrontendTracer = async () => {   const { ZoneContextManager } = await import(\"@opentelemetry/context-zone\");   let resource = resourceFromAttributes({     [ATTR_SERVICE_NAME]: NEXT_PUBLIC_OTEL_SERVICE_NAME,   });   const detectedResources = detectResources({ detectors: [browserDetector] });   resource = resource.merge(detectedResources);   const provider = new WebTracerProvider({     resource,     spanProcessors: [       new SessionIdProcessor(),       new BatchSpanProcessor(         new OTLPTraceExporter({           url:             NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ||             \"http://localhost:4318/v1/traces\",         }),         {           scheduledDelayMillis: 500,         },       ),     ],   });   const contextManager = new ZoneContextManager();   provider.register({     contextManager,     propagator: new CompositePropagator({       propagators: [         new W3CBaggagePropagator(),         new W3CTraceContextPropagator(),       ],     }),   });   registerInstrumentations({     tracerProvider: provider,     instrumentations: [       getWebAutoInstrumentations({         \"@opentelemetry/instrumentation-fetch\": {           propagateTraceHeaderCorsUrls: /.*/,           clearTimingResources: true,           applyCustomAttributesOnSpan(span) {             span.setAttribute(\"app.synthetic_request\", IS_SYNTHETIC_REQUEST);           },         },       }),     ],   }); }; ```",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx --watch src/app.ts",
+    "dev": "tsx --watch --import ./src/instrumentation.ts ./src/app.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,8 +20,17 @@
   },
   "homepage": "https://github.com/curtrube/otel-demo#readme",
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.84.1",
+    "@opentelemetry/exporter-logs-otlp-http": "^0.302.0",
+    "@opentelemetry/instrumentation-pino": "^0.72.1",
+    "@opentelemetry/sdk-logs": "^3.1.2",
+    "@opentelemetry/sdk-metrics": "^3.1.2",
+    "@opentelemetry/sdk-node": "^0.302.0",
+    "@opentelemetry/sdk-trace": "^3.1.2",
     "@types/express": "^5.0.6",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "pino": "^10.4.0"
   },
   "devDependencies": {
     "tsx": "^4.23.16"

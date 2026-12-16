@@ -1,5 +1,11 @@
+import { createRequire } from "module";
 import express from "express";
 import type { Express } from "express";
+
+const require = createRequire(import.meta.url);
+const pino = require("pino");
+
+const logger = pino();
 
 const PORT: number = parseInt(process.env.PORT || '8080');
 const app: Express = express();
@@ -9,9 +15,14 @@ function getRandomNumber(min: number, max: number) {
 }
 
 app.get('/rolldice', (_req, res) => {
-  res.send(getRandomNumber(1, 6).toString());
+  const roll = getRandomNumber(1, 6);
+  logger.info(
+    { "http.route": "/rolldice", "roll.value": roll },
+    `Rolled a ${roll}`
+  );
+  res.send(roll.toString());
 });
 
 app.listen(PORT, () => {
-  console.log(`Listening for requests on http://localhost:${PORT}`);
+  logger.info(`Listening for requests on http://localhost:${PORT}`);
 });
