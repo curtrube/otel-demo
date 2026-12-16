@@ -1,0 +1,29 @@
+{
+  "name": "otel-demo",
+  "version": "1.0.0",
+  "description": "```javascript const FrontendTracer = async () => {   const { ZoneContextManager } = await import(\"@opentelemetry/context-zone\");   let resource = resourceFromAttributes({     [ATTR_SERVICE_NAME]: NEXT_PUBLIC_OTEL_SERVICE_NAME,   });   const detectedResources = detectResources({ detectors: [browserDetector] });   resource = resource.merge(detectedResources);   const provider = new WebTracerProvider({     resource,     spanProcessors: [       new SessionIdProcessor(),       new BatchSpanProcessor(         new OTLPTraceExporter({           url:             NEXT_PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ||             \"http://localhost:4318/v1/traces\",         }),         {           scheduledDelayMillis: 500,         },       ),     ],   });   const contextManager = new ZoneContextManager();   provider.register({     contextManager,     propagator: new CompositePropagator({       propagators: [         new W3CBaggagePropagator(),         new W3CTraceContextPropagator(),       ],     }),   });   registerInstrumentations({     tracerProvider: provider,     instrumentations: [       getWebAutoInstrumentations({         \"@opentelemetry/instrumentation-fetch\": {           propagateTraceHeaderCorsUrls: /.*/,           clearTimingResources: true,           applyCustomAttributesOnSpan(span) {             span.setAttribute(\"app.synthetic_request\", IS_SYNTHETIC_REQUEST);           },         },       }),     ],   }); }; ```",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx --watch src/app.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/curtrube/otel-demo.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/curtrube/otel-demo/issues"
+  },
+  "homepage": "https://github.com/curtrube/otel-demo#readme",
+  "dependencies": {
+    "@types/express": "^5.0.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
