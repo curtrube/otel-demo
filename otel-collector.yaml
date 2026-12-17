@@ -1,4 +1,8 @@
 receivers:
+  filelog:
+    include:
+      - /tmp/log/*.log
+    start_at: beginning
   otlp:
     protocols:
       grpc:
@@ -17,6 +21,6 @@ exporters:
 service:
   pipelines:
     logs:
-      receivers: [otlp]
+      receivers: [filelog, otlp]
       processors: [batch]
       exporters: [otlphttp/loki, debug]
